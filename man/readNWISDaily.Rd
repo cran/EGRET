@@ -5,10 +5,11 @@
 \title{Import NWIS Daily Data for EGRET analysis}
 \usage{
 readNWISDaily(siteNumber, parameterCd = "00060", startDate = "",
-  endDate = "", verbose = TRUE, convert = TRUE)
+  endDate = "", verbose = TRUE, convert = TRUE, adjust = TRUE,
+  fill = FALSE, maxgap = 21, fill_type = "interpolation")
 }
 \arguments{
-\item{siteNumber}{character USGS site number.  This is usually an 8 digit number}
+\item{siteNumber}{character USGS site number.  This is usually an 8 digit number.}
 
 \item{parameterCd}{character USGS parameter code.  This is usually an 5 digit number.}
 
@@ -16,11 +17,26 @@ readNWISDaily(siteNumber, parameterCd = "00060", startDate = "",
 
 \item{endDate}{character ending date for data retrieval in the form YYYY-MM-DD.}
 
-\item{verbose}{logical specifying whether or not to display progress message}
+\item{verbose}{logical specifying whether or not to display messages.}
 
-\item{convert}{logical Option to include a conversion from cfs to cms (35.314667). The default is TRUE, 
-which is appropriate for using NWIS data in the EGRET package.  Set this to FALSE to not include the conversion. If the parameter code is not 00060 (NWIS discharge),
-there is no conversion applied.}
+\item{convert}{logical Option to include a conversion from cfs to cms (35.314667).
+The default is TRUE which is appropriate for using NWIS data in the EGRET package.
+Set this to FALSE to not include the conversion. If the parameter code is not 00060
+(NWIS discharge), there is no conversion applied.}
+
+\item{adjust}{logical specifying whether or not to add a constant to zero values to
+allow log transformation. Defaults to TRUE.}
+
+\item{fill}{logical specifying whether to fill NA values by linear interpolation.
+Defaults to FALSE.}
+
+\item{maxgap}{Maximum number of NA days allowed for interpolating gaps.
+Default is 21. Only used if fill is set to TRUE.}
+
+\item{fill_type}{character to define what process to fill missing data. Options are
+"interpolation" - linear interpolation from the
+`zoo::na.approx`, or "log_interp" - linear interpolation in the log space.
+Only used if fill is set to TRUE.}
 }
 \value{
 A data frame 'Daily' with the following columns:
@@ -29,7 +45,7 @@ Name \tab Type \tab Description \cr
 Date \tab Date \tab Date \cr
 Q \tab numeric \tab Discharge in m^3/s\cr
 Julian \tab integer \tab Number of days since Jan. 1, 1850\cr
-Month \tab integer \tab Month of the year [1-12] \cr 
+Month \tab integer \tab Month of the year [1-12] \cr
 Day \tab integer \tab Day of the year [1-366] \cr
 DecYear \tab numeric \tab Decimal year \cr
 MonthSeq \tab integer \tab Number of months since January 1, 1850 \cr
@@ -44,11 +60,11 @@ Q30 \tab numeric \tab 30 day running average of Q \cr
 Imports daily data from NWIS web service. This function gets the data from here: \url{https://waterservices.usgs.gov/}
 }
 \examples{
-\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 \donttest{
 
 Daily <- readNWISDaily('01594440','00060',
-                       '1985-01-01', '1985-03-31')
+                       '2004-01-01', '2024-03-31')
 DailySuspSediment <- readNWISDaily('01594440','80154',
                                    '1985-01-01', '1985-03-31',
                                    convert = FALSE)
@@ -56,7 +72,7 @@ DailySuspSediment <- readNWISDaily('01594440','80154',
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[dataRetrieval]{readNWISdv}}, \code{\link{populateDaily}}
+\code{\link[dataRetrieval]{read_waterdata_daily}}, \code{\link{populateDaily}}
 }
 \keyword{USGS}
 \keyword{WRTDS}

@@ -11,7 +11,7 @@ populateSiteINFO(INFO, siteNumber, interactive = TRUE)
 
 \item{siteNumber}{character USGS site number}
 
-\item{interactive}{logical Option for interactive mode.  If TRUE, there is user interaction for error handling 
+\item{interactive}{logical Option for interactive mode.  If TRUE, there is user interaction for error handling
 and data checks. Default is TRUE. If running in batch, should be set to FALSE.}
 }
 \value{
@@ -22,8 +22,8 @@ Populates INFO data frame with additional user-supplied information. Also remove
 }
 \examples{
 \donttest{
-library(dataRetrieval)
-INFO <- readNWISsite('01594440')
+
+INFO <- dataRetrieval::read_waterdata_monitoring_location('USGS-01594440')
 siteNumber <- "01594440"
 siteINFO <- populateSiteINFO(INFO, siteNumber, interactive = FALSE)
 }
